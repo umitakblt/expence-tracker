@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker Dashboard</title>
+    <!-- Use Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="dashboard-container">
+    <header class="header">
+        <h1>Expense Tracker</h1>
+        <p class="subtitle" th:text="'Overview for ' + ${currentMonth} + ' ' + ${currentYear}"></p>
+    </header>
+
+    <div class="summary-cards">
+        <div class="card income-card">
+            <h3>Total Income</h3>
+            <p class="amount positive" th:text="'' + ${summary.totalIncome ?: 0} + ' ₺'"></p>
+        </div>
+        <div class="card expense-card">
+            <h3>Total Expense</h3>
+            <p class="amount negative" th:text="'' + ${summary.totalExpense ?: 0} + ' ₺'"></p>
+        </div>
+        <div class="card balance-card">
+            <h3>Net Balance</h3>
+            <p th:class="${summary.netBalance >= 0 ? 'amount positive' : 'amount negative'}" 
+               th:text="'' + ${summary.netBalance ?: 0} + ' ₺'"></p>
+        </div>
+    </div>
+
+    <div class="transactions-section">
+        <div class="section-header">
+            <h2>Recent Transactions</h2>
+        </div>
+
+        <div th:if="${transactions.empty}" class="empty-state">
+            <p>No transactions found. Start by adding an income or expense.</p>
+        </div>
+
+        <table class="transaction-table" th:if="${!transactions.empty}">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th class="text-right">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="txn : ${transactions}">
+                    <td class="date-col" th:text="${#temporals.format(txn.date, 'dd MMM yyyy')}"></td>
+                    <td th:text="${txn.description}"></td>
+                    <td>
+                        <span class="category-badge" th:text="${txn.category}"></span>
+                    </td>
+                    <td>
+                        <span th:class="'type-badge ' + ${txn.type == T(com.umitakbulut.expensetracker.entity.TransactionType).INCOME ? 'badge-income' : 'badge-expense'}"
+                              th:text="${txn.type}">
+                        </span>
+                    </td>
+                    <td th:class="'text-right amount ' + ${txn.type == T(com.umitakbulut.expensetracker.entity.TransactionType).INCOME ? 'positive' : 'negative'}"
+                        th:text="${txn.type == T(com.umitakbulut.expensetracker.entity.TransactionType).INCOME ? '+' : '-'} + ${txn.amount} + ' ₺'">
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>
